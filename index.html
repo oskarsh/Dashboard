@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinuslabs Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      background: #0f0f0f;
+      color: #e5e5e5;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 40px 48px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    header h1 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    header p {
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Grid ── */
+    main {
+      padding: 40px 48px 80px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── Card ── */
+    .card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .card:hover {
+      border-color: rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ── Preview ── */
+    .preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/10;
+      background: #080808;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .preview iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1440px;
+      height: 900px;
+      border: none;
+      pointer-events: none;
+      transform-origin: top left;
+    }
+
+    /* ── Info ── */
+    .info {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+      letter-spacing: 0.03em;
+    }
+
+    .arrow {
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      transition: color 0.15s, transform 0.15s;
+    }
+
+    .card:hover .arrow {
+      color: rgba(255,255,255,0.7);
+      transform: translateX(3px);
+    }
+
+    .tool-desc {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Sinuslabs Tools</h1>
+    <p>Browser-based tools for audio, video, and creative work.</p>
+  </header>
+
+  <main id="grid"></main>
+
+  <script>
+    const tools = [
+      {
+        name: 'VVideo',
+        desc: 'Web-based 3D video editor for social content. Compose scenes with flyover cameras and real-time effects — all in the browser.',
+        url: 'https://oskarsh.github.io/VVideo/',
+      },
+      {
+        name: 'DotKonvert',
+        desc: 'Video → dot matrix converter. Live preview in the browser. Export JSON. HISE DotPnl-compatible.',
+        url: 'https://oskarsh.github.io/DotKonvert/',
+      },
+      {
+        name: 'DroneLooper',
+        desc: 'Ambient and noise loop editor. Layer drone textures with effects and real-time playback control.',
+        url: 'https://oskarsh.github.io/DroneLooper/',
+      },
+    ];
+
+    const grid = document.getElementById('grid');
+
+    tools.forEach(tool => {
+      const card = document.createElement('a');
+      card.className = 'card';
+      card.href = tool.url;
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+
+      const preview = document.createElement('div');
+      preview.className = 'preview';
+
+      const iframe = document.createElement('iframe');
+      iframe.src = tool.url;
+      iframe.title = tool.name + ' preview';
+      iframe.loading = 'lazy';
+      iframe.tabIndex = -1;
+      iframe.setAttribute('aria-hidden', 'true');
+
+      // Scale iframe to fill the preview container
+      function scaleIframe() {
+        const w = preview.clientWidth;
+        const scale = w / 1440;
+        iframe.style.transform = `scale(${scale})`;
+        preview.style.height = Math.round(900 * scale) + 'px';
+      }
+
+      preview.appendChild(iframe);
+
+      // Scale on mount and on resize
+      const ro = new ResizeObserver(scaleIframe);
+      ro.observe(preview);
+
+      const info = document.createElement('div');
+      info.className = 'info';
+      info.innerHTML = `
+        <div class="info-row">
+          <span class="tool-name">${tool.name}</span>
+          <span class="arrow">→</span>
+        </div>
+        <p class="tool-desc">${tool.desc}</p>
+      `;
+
+      card.appendChild(preview);
+      card.appendChild(info);
+      grid.appendChild(card);
+    });
+  </script>
+
+</body>
+</html>
